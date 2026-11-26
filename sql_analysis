@@ -1,0 +1,244 @@
+-- Historical data quality check
+SELECT
+    COUNT(*) AS total_rows,
+    COUNT(DISTINCT id_user) AS total_users,
+    COUNT(*) - COUNT(DISTINCT id_user) AS duplicates,
+    MIN(DATE(date_reg)) AS min_reg_date,
+    MAX(DATE(date_reg)) AS max_reg_date,
+    COUNTIF(date_reg IS NULL) AS missing_reg,
+    COUNTIF(date_first_payment < date_reg) AS invalid_payments,
+    COUNTIF(date_spent_15_credits < date_reg) AS invalid_spending
+FROM test.ab_test_task_historical_data;
+
+-- Baseline CR
+SELECT
+    COUNT(DISTINCT id_user) AS total_users,
+    COUNTIF(date_first_payment IS NOT NULL) AS paying_users,
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(date_first_payment IS NOT NULL),
+            COUNT(DISTINCT id_user)
+        ), 2
+    ) AS baseline_cr
+FROM test.ab_test_task_historical_data;
+
+-- Daily traffic
+SELECT
+    COUNT(DISTINCT id_user) AS total_users,
+    DATE_DIFF(MAX(DATE(date_reg)), MIN(DATE(date_reg)), DAY) + 1
+        AS registration_days,
+    ROUND(
+        COUNT(DISTINCT id_user) /
+        (DATE_DIFF(MAX(DATE(date_reg)), MIN(DATE(date_reg)), DAY) + 1), 2
+    ) AS daily_traffic
+FROM test.ab_test_task_historical_data;
+
+-- Day 1
+SELECT
+    match AS test_group,
+    COUNT(DISTINCT id_user) AS users,
+    COUNTIF(DATE(date_first_payment) = '2023-03-14') AS conversions,
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(DATE(date_first_payment) = '2023-03-14'),
+            COUNT(DISTINCT id_user)
+        ), 2
+    ) AS conversion_rate,
+    COUNTIF(DATE(date_spent_15_credits) = '2023-03-14') AS spent_15_users,
+    COUNTIF(DATE(date_reminder) = '2023-03-14') AS reminder_users
+FROM test.ab_test_task_data
+WHERE DATE(date_reg) = '2023-03-14'
+GROUP BY match
+ORDER BY match;
+
+-- Day 3
+SELECT
+    match AS test_group,
+    COUNT(DISTINCT id_user) AS users,
+    COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-03-16') AS conversions,
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-03-16'),
+            COUNT(DISTINCT id_user)
+        ), 2
+    ) AS conversion_rate,
+    COUNTIF(DATE(date_spent_15_credits) BETWEEN '2023-03-14' AND '2023-03-16') AS spent_15_users,
+    COUNTIF(DATE(date_reminder) BETWEEN '2023-03-14' AND '2023-03-16') AS reminder_users
+FROM test.ab_test_task_data
+WHERE DATE(date_reg) BETWEEN '2023-03-14' AND '2023-03-16'
+GROUP BY match
+ORDER BY match;
+
+-- Day 7
+SELECT
+    match AS test_group,
+    COUNT(DISTINCT id_user) AS users,
+    COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-03-20') AS conversions,
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-03-20'),
+            COUNT(DISTINCT id_user)
+        ), 2
+    ) AS conversion_rate,
+    COUNTIF(DATE(date_spent_15_credits) BETWEEN '2023-03-14' AND '2023-03-20') AS spent_15_users,
+    COUNTIF(DATE(date_reminder) BETWEEN '2023-03-14' AND '2023-03-20') AS reminder_users
+FROM test.ab_test_task_data
+WHERE DATE(date_reg) BETWEEN '2023-03-14' AND '2023-03-20'
+GROUP BY match
+ORDER BY match;
+
+-- Day 14
+SELECT
+    match AS test_group,
+    COUNT(DISTINCT id_user) AS users,
+    COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-03-27') AS conversions,
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-03-27'),
+            COUNT(DISTINCT id_user)
+        ), 2
+    ) AS conversion_rate,
+    COUNTIF(DATE(date_spent_15_credits) BETWEEN '2023-03-14' AND '2023-03-27') AS spent_15_users,
+    COUNTIF(DATE(date_reminder) BETWEEN '2023-03-14' AND '2023-03-27') AS reminder_users
+FROM test.ab_test_task_data
+WHERE DATE(date_reg) BETWEEN '2023-03-14' AND '2023-03-27'
+GROUP BY match
+ORDER BY match;
+
+-- Day 14 — daily event counts
+WITH events AS (
+    SELECT DATE(date_spent_15_credits) AS event_day,
+        'spent_15' AS event_type
+    FROM test.ab_test_task_data
+    WHERE match = 1
+    UNION ALL
+    SELECT DATE(date_reminder) AS event_day,
+        'reminder' AS event_type
+    FROM test.ab_test_task_data
+    WHERE match = 1
+)
+SELECT event_day,
+    COUNTIF(event_type = 'spent_15') AS spent_15_users,
+    COUNTIF(event_type = 'reminder') AS reminder_users
+FROM events
+WHERE event_day BETWEEN '2023-03-14' AND '2023-03-27'
+GROUP BY event_day
+ORDER BY event_day;
+
+-- Day 21
+SELECT
+    match AS test_group,
+    COUNT(DISTINCT id_user) AS users,
+    COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-04-03') AS conversions,
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-04-03'),
+            COUNT(DISTINCT id_user)
+        ), 2
+    ) AS conversion_rate,
+    COUNTIF(DATE(date_spent_15_credits) BETWEEN '2023-03-14' AND '2023-04-03') AS spent_15_users,
+    COUNTIF(DATE(date_reminder) BETWEEN '2023-03-14' AND '2023-04-03') AS reminder_users
+FROM test.ab_test_task_data
+WHERE DATE(date_reg) BETWEEN '2023-03-14' AND '2023-04-03'
+GROUP BY match
+ORDER BY match;
+
+-- Day 28
+SELECT
+    match AS test_group,
+    COUNT(DISTINCT id_user) AS users,
+    COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-04-10') AS conversions,
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(DATE(date_first_payment) BETWEEN '2023-03-14' AND '2023-04-10'),
+            COUNT(DISTINCT id_user)
+        ), 2
+    ) AS conversion_rate,
+    COUNTIF(DATE(date_spent_15_credits) BETWEEN '2023-03-14' AND '2023-04-10') AS spent_15_users,
+    COUNTIF(DATE(date_reminder) BETWEEN '2023-03-14' AND '2023-04-10') AS reminder_users
+FROM test.ab_test_task_data
+WHERE DATE(date_reg) BETWEEN '2023-03-14' AND '2023-04-10'
+GROUP BY match
+ORDER BY match;
+
+-- Day 28 — daily event counts
+WITH events AS (
+    SELECT DATE(date_spent_15_credits) AS event_day,
+        'spent_15' AS event_type
+    FROM test.ab_test_task_data
+    WHERE match = 1
+    UNION ALL
+    SELECT DATE(date_reminder) AS event_day,
+        'reminder' AS event_type
+    FROM test.ab_test_task_data
+    WHERE match = 1
+)
+SELECT event_day,
+    COUNTIF(event_type = 'spent_15') AS spent_15_users,
+    COUNTIF(event_type = 'reminder') AS reminder_users
+FROM events
+WHERE event_day BETWEEN '2023-03-14' AND '2023-04-10'
+GROUP BY event_day
+ORDER BY event_day;
+
+-- Control group anomaly as of Day 28
+SELECT
+    COUNT(*) AS contaminated_users,
+    COUNTIF(date_first_payment < TIMESTAMP('2023-04-11 00:00:00 UTC'))
+        AS paying_users,
+    COUNTIF(date_first_payment > date_reminder
+        AND date_first_payment < TIMESTAMP('2023-04-11 00:00:00 UTC'))
+        AS paid_after_reminder,
+    COUNTIF(date_spent_15_credits IS NULL
+        OR date_spent_15_credits >= TIMESTAMP('2023-04-11 00:00:00 UTC'))
+        AS no_spent_15_event_by_cutoff,
+    COUNTIF(date_reminder < date_spent_15_credits
+        AND date_spent_15_credits < TIMESTAMP('2023-04-11 00:00:00 UTC'))
+        AS reminder_before_threshold
+FROM test.ab_test_task_data
+WHERE match = 0
+    AND date_reminder >= TIMESTAMP('2023-03-14 00:00:00 UTC')
+    AND date_reminder < TIMESTAMP('2023-04-11 00:00:00 UTC')
+    AND date_reg < TIMESTAMP('2023-04-11 00:00:00 UTC');
+
+-- Conversion window rationale
+SELECT
+    COUNT(*) AS total_users,
+    COUNTIF(date_first_payment IS NOT NULL) AS total_payers,
+    COUNTIF(date_first_payment < TIMESTAMP_ADD(date_reg, INTERVAL 1 DAY)) AS payers_1d,
+    COUNTIF(date_first_payment < TIMESTAMP_ADD(date_reg, INTERVAL 3 DAY)) AS payers_3d,
+    COUNTIF(date_first_payment < TIMESTAMP_ADD(date_reg, INTERVAL 7 DAY)) AS payers_7d,
+    COUNTIF(date_first_payment < TIMESTAMP_ADD(date_reg, INTERVAL 14 DAY)) AS payers_14d,
+    COUNTIF(date_first_payment < TIMESTAMP_ADD(date_reg, INTERVAL 21 DAY)) AS payers_21d,
+    COUNTIF(date_first_payment < TIMESTAMP_ADD(date_reg, INTERVAL 28 DAY)) AS payers_28d
+FROM test.ab_test_task_historical_data;
+
+-- Conversion window — mature cohorts
+SELECT
+    match AS test_group,
+    COUNT(*) AS eligible_users,
+
+    COUNTIF(
+        date_first_payment >= date_reg
+        AND date_first_payment <
+            TIMESTAMP_ADD(date_reg, INTERVAL 7 DAY)
+    ) AS conversions,
+
+    ROUND(
+        100 * SAFE_DIVIDE(
+            COUNTIF(
+                date_first_payment >= date_reg
+                AND date_first_payment <
+                    TIMESTAMP_ADD(date_reg, INTERVAL 7 DAY)
+            ),
+            COUNT(*)
+        ), 2
+    ) AS conversion_rate
+
+FROM test.ab_test_task_data
+
+WHERE TIMESTAMP_ADD(date_reg, INTERVAL 7 DAY)
+    <= TIMESTAMP('2023-04-11 00:00:00 UTC')
+
+GROUP BY match
+ORDER BY match;
