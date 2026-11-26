@@ -55,6 +55,6 @@ Do not proceed with a full rollout at this stage. Investigate and resolve the te
 
 ## Repository Contents
 
-- [SQL analysis](AB_test_EN_calculations.sql) — queries used for data validation, experiment monitoring, anomaly investigation, and final evaluation.
+- [SQL analysis](https://github.com/pavnastia/first-payment-conversion-optimization/blob/main/sql_analysis) — queries used for data validation, experiment monitoring, anomaly investigation, and final evaluation.
 
 The original datasets are not included in this repository. To reproduce the analysis, the source CSV files must be loaded into BigQuery.
