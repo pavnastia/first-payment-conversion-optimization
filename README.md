@@ -25,9 +25,9 @@ The full analysis includes SQL queries, BigQuery results, statistical calculatio
 
 ## Tools & Technologies
 
-- SQL (GoogleSQL)
-- Google BigQuery
-- A/B Testguide
+- SQL (BigQuery)
+- A/B Testing
+- AB Testguide
 - Evan's Awesome A/B Tools
 - Notion
 
